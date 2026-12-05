@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="180mm" height="120mm" viewBox="0 0 180 120">
+<g fill="none" stroke="black" stroke-width="0.3">
+<path id="arc0" d="M15 30 A15 12 25 0 0 35 35"/>
+<path id="arc1" d="M57 30 A15 12 25 0 1 77 35"/>
+<path id="arc2" d="M99 30 A15 12 25 1 0 119 35"/>
+<path id="arc3" d="M141 30 A15 12 25 1 1 161 35"/>
+<path d="M15 80 a15 10 45 0 1 25 0"/>
+<path d="M65 80 A5 5 0 0 1 95 80"/>
+<path d="M110 80 A0 10 0 0 1 130 80"/>
+<path d="M145 80 A10 10 0 1 1 145 80 l15 0"/>
+<path d="M20 105 A10 10 0 0 1 40 105 A10 10 0 0 1 20 105 Z"/>
+</g></svg>

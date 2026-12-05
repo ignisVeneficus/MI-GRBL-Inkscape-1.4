@@ -5,12 +5,12 @@
 
 
 
-	<param name="laser-command" type="string" gui-text="Servo up:">M3</param>
-	<param name="laser-off-command" type="string" gui-text="Servo down:">M5</param>
-	<param name="travel-speed" type="int" min="0" max="12000" gui-text="X axis speed (mm/min):">1000</param>
-	<param name="laser-speed" type="int" min="0" max="4000" gui-text="Y axis speed (mm/min):">500</param>
-	<param name="laser-power" type="int" min="0" max="10000" gui-text="Angle for servo S# (0-180):">90</param>
-	<param name="power-delay" type="float" min="0" max="10" gui-text="Delay (s):">1</param>	
+	<param name="pen-up-command" type="string" gui-text="Pen up command:">M3 S60</param>
+	<param name="pen-down-command" type="string" gui-text="Pen down command:">M5</param>
+	<param name="pen-up-delay" type="float" min="0" max="10" precision="3" gui-text="Pen up delay (s):">0.3</param>
+	<param name="pen-down-delay" type="float" min="0" max="10" precision="3" gui-text="Pen down delay (s):">0.3</param>
+	<param name="travel-speed" type="int" min="0" max="12000" gui-text="Travel speed (mm/min):">1000</param>
+	<param name="laser-speed" type="int" min="0" max="4000" gui-text="Drawing speed (mm/min):">500</param>
 	<param name="directory" type="string" gui-text="Directory:">C:\Users\Public</param>
 	<param name="filename" type="string" gui-text="Filename:">servo.gcode</param>
 	<param name="add-numeric-suffix-to-filename" type="bool" gui-text="File name">true</param>

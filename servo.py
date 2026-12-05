@@ -1816,6 +1816,14 @@ def biarc(sp1, sp2, z1, z2, depth=0):
 
     P0, P4 = P(sp1[1]), P(sp2[1])
     TS, TE, v = (P(sp1[2])-P0), -(P(sp2[0])-P4), P0 - P4
+
+    # Handle coincident endpoints before dividing by chord length.
+    if v.mag() == 0:
+        if TS.mag() == 0 and TE.mag() == 0:
+            return [[sp1[1], 'line', 0, 0, sp2[1], [z1, z2]]]
+
+        return biarc_split(sp1, sp2, z1, z2, depth)
+
     tsa, tea, va = TS.angle(), TE.angle(), v.angle()
     if TE.mag()<straight_distance_tolerance and TS.mag()<straight_distance_tolerance:    
         # Both tangents are zerro - line straight
@@ -1840,8 +1848,7 @@ def biarc(sp1, sp2, z1, z2, depth=0):
         return [ [sp1[1],'line', 0, 0, sp2[1], [z1,z2]] ]
 
     c,b,a = v*v, 2*v*(r*TS+TE), 2*r*(TS*TE-1)
-    if v.mag()==0:
-        return biarc_split(sp1, sp2, z1, z2, depth)
+
     asmall, bsmall, csmall = abs(a)<10**-10,abs(b)<10**-10,abs(c)<10**-10 
     if         asmall and b!=0:    beta = -c/b
     elif     csmall and a!=0:    beta = -b/a 
@@ -2426,21 +2433,28 @@ class laser_gcode(inkex.EffectExtension):
         for x in range(1,self.options.passes):
             gcode += "G91\nG1 Z-" + self.options.pass_depth + "\nG90\n" + gcode_pass
         f = open(self.options.directory+self.options.file, "w")
-        f.write(self.options.laser_off_command + "\n" + self.header + "G1 F" + self.options.travel_speed + "\n" + gcode + self.footer)
+        pen_up = self.pen_sequence(self.options.pen_up_command, self.options.pen_up_delay)
+        f.write(pen_up + "\n" + self.header.rstrip() + "\n" +
+                "G1 F" + self.options.travel_speed + "\n" + gcode +
+                pen_up + "\nG1 F" + self.options.travel_speed + "\n" + self.footer)
         f.close()
+
+    @staticmethod
+    def pen_sequence(command, delay):
+        return command.strip() + "\nG4 P" + str(delay)
 
     def add_arguments(self, pars):
         pars.add_argument("-d", "--directory",                       action="store", type=str,          dest="directory",                           default=r"C:\Users\Public",                             help="Output directory")
         pars.add_argument("-f", "--filename",                        action="store", type=str,          dest="file",                                default="servo.gcode",                 help="File name")            
         pars.add_argument("--add-numeric-suffix-to-filename",  action="store", type=inkex.Boolean,         dest="add_numeric_suffix_to_filename",      default=True,                          help="Add numeric suffix to file name")  
-        pars.add_argument("--laser-command",                   action="store", type=str,          dest="laser_command",                       default="M3",                      help="Laser gcode command")
-        pars.add_argument("--laser-off-command",               action="store", type=str,          dest="laser_off_command",                   default="M5",                         help="Laser gcode end command")       
-        pars.add_argument("--laser-speed",                     action="store", type=int,             dest="laser_speed",                         default="500",                          help="Laser speed (mm/min)")
+        pars.add_argument("--pen-up-command", type=str, default="M3 S60", help="Full pen up G-code command")
+        pars.add_argument("--pen-down-command", type=str, default="M5", help="Full pen down G-code command")
+        pars.add_argument("--pen-up-delay", type=float, default=0.3, help="Pen up delay in seconds")
+        pars.add_argument("--pen-down-delay", type=float, default=0.3, help="Pen down delay in seconds")
+        pars.add_argument("--laser-speed",                     action="store", type=int,             dest="laser_speed",                         default="500",                          help="Drawing speed (mm/min)")
         pars.add_argument("--travel-speed",                    action="store", type=str,          dest="travel_speed",                        default="1000",                         help="Travel speed (mm/min)")
-        pars.add_argument("--laser-power",                     action="store", type=int,             dest="laser_power",                         default="90",                          help="S# is 256 or 10000 for full power")
         pars.add_argument("--passes",                          action="store", type=int,             dest="passes",                              default="1",                            help="Quantity of passes")
         pars.add_argument("--pass-depth",                      action="store", type=str,          dest="pass_depth",                          default="1",                            help="Depth of laser cut")
-        pars.add_argument("--power-delay",                     action="store", type=str,          dest="power_delay",                         default="1",                          help="Laser power-on delay (ms)")
         pars.add_argument("--suppress-all-messages",           action="store", type=inkex.Boolean,         dest="suppress_all_messages",               default=True,                           help="Hide messages during g-code generation")
         pars.add_argument("--create-log",                      action="store", type=inkex.Boolean,         dest="log_create_log",                      default=False,                          help="Create log files")
         pars.add_argument("--log-filename",                    action="store", type=str,          dest="log_filename",                        default='',                             help="Create log files")
@@ -2694,22 +2708,20 @@ class laser_gcode(inkex.EffectExtension):
         return g
 
 
-    def get_transforms(self,g):
+    def get_transforms(self, g):
         root = self.document.getroot()
-        trans = []
-        while (g!=root):
+        trans = inkex.Transform()
+        while g != root:
             if 'transform' in g.keys():
-                t = g.get('transform')
-                t = inkex.Transform(t)
-                trans = t @ trans if trans != [] else t
+                t = inkex.Transform(g.get('transform'))
+                trans = t @ trans
                 print_(trans)
-            g=g.getparent()
-        return trans 
-        
+            g = g.getparent()
+        return trans
 
     def apply_transforms(self,g,csp):
         trans = self.get_transforms(g)
-        if trans != []:
+        if trans:
             for subpath in csp:
                 for node in subpath:
                     for i, point in enumerate(node):
@@ -3155,6 +3167,10 @@ class laser_gcode(inkex.EffectExtension):
 ###
 ################################################################################
     def effect(self) :
+        for command, delay in ((self.options.pen_up_command, self.options.pen_up_delay),
+                               (self.options.pen_down_command, self.options.pen_down_delay)):
+            if not command.strip() or not math.isfinite(delay) or delay < 0:
+                raise inkex.AbortExtension("Pen commands must not be empty and delays must be finite and non-negative.")
         global options
         options = self.options
         options.self = self
@@ -3182,8 +3198,8 @@ class laser_gcode(inkex.EffectExtension):
             "id": "Laser Engraver",
             "penetration feed": self.options.laser_speed,
             "feed": self.options.laser_speed,
-            "gcode before path": (self.options.laser_command + " S" + str(int(self.options.laser_power)) + "\nG4 P" + self.options.power_delay),
-            "gcode after path": (self.options.laser_off_command + "\nG4 P" + self.options.power_delay + "\n" + "G1 F" + self.options.travel_speed),
+            "gcode before path": self.pen_sequence(self.options.pen_down_command, self.options.pen_down_delay),
+            "gcode after path": (self.pen_sequence(self.options.pen_up_command, self.options.pen_up_delay) + "\nG1 F" + self.options.travel_speed),
         }
 
         self.get_info()

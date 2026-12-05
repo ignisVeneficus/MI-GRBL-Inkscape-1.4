@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="180mm" height="120mm" viewBox="0 0 180 120">
+<g fill="none" stroke="black" stroke-width="0.3">
+<path id="p0" d="M10 10 L40 10 H50 V30 H10 Z"><title>MLHV</title></path>
+<path id="p1" d="m70 10 l30 0 h10 v20 h-40 z"><title>mlhv</title></path>
+<path id="p2" d="M10 50 C20 30 30 70 40 50 S60 30 65 50"><title>C S</title></path>
+<path id="p3" d="m85 50 c10 -20 20 20 30 0 s20 -20 25 0"><title>c s</title></path>
+<path id="p4" d="M10 80 Q25 55 40 80 T70 80"><title>Q T</title></path>
+<path id="p5" d="m85 80 q15 -25 30 0 t30 0"><title>q t</title></path>
+<path id="p6" d="M10 100 L30 100 M40 100 L60 100"><title>multi</title></path>
+<path id="p7" d="M85 100 100 110 115 100 130 110"><title>implicit</title></path>
+<path id="p8" d="M145 95 l15 0 0 15 z"><title>close</title></path>
+</g></svg>
